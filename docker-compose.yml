@@ -1,0 +1,179 @@
+
+services:
+  # Frontend React Application
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    environment:
+      - REACT_APP_API_URL=http://localhost:4000
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - auth-service
+      - user-service
+
+  # Authentication Service
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile.dev
+    ports:
+      - "4001:4001"
+    volumes:
+      - ./services/auth-service/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - PORT=4001
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/auth_db
+      - JWT_SECRET=dev-jwt-secret-change-in-production
+      - REDIS_URL=redis://redis:6379
+      - INBUCKET_HOST=inbucket
+      - INBUCKET_PORT=2500
+      - EMAIL_FROM=noreply@turnkey-platform.com
+      - FRONTEND_URL=http://localhost:3000
+      - AWS_SES_REGION=us-east-1
+    depends_on:
+      - postgres
+      - redis
+      - inbucket
+
+  # User Service
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile.dev
+    ports:
+      - "4002:4002"
+    volumes:
+      - ./services/user-service/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - PORT=4002
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/user_db
+      - AUTH_SERVICE_URL=http://auth-service:4001
+    depends_on:
+      - postgres
+
+  # Notification Service
+  notification-service:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile.dev
+    ports:
+      - "4003:4003"
+    volumes:
+      - ./services/notification-service/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - PORT=4003
+      - REDIS_URL=redis://redis:6379
+      - EMAIL_SERVICE_API_KEY=dev-key
+    depends_on:
+      - redis
+
+  # API Gateway (simulating serverless locally)
+  api-gateway:
+    build:
+      context: ./functions/api-gateway
+      dockerfile: Dockerfile.dev
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./functions/api-gateway/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - AUTH_SERVICE_URL=http://auth-service:4001
+      - USER_SERVICE_URL=http://user-service:4002
+      - NOTIFICATION_SERVICE_URL=http://notification-service:4003
+    depends_on:
+      - auth-service
+      - user-service
+      - notification-service
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=platform_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # LocalStack (AWS services emulation)
+  localstack:
+    image: localstack/localstack:latest
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,lambda,apigateway,dynamodb,sqs
+      - DEBUG=1
+      - DATA_DIR=/tmp/localstack/data
+    volumes:
+      - localstack_data:/tmp/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # pgAdmin for PostgreSQL management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@turnkey.com
+      - PGADMIN_DEFAULT_PASSWORD=admin123
+      - PGADMIN_CONFIG_SERVER_MODE=False
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+
+  # RedisInsight for Redis management
+  redisinsight:
+    image: redis/redisinsight:latest
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight_data:/data
+    depends_on:
+      - redis
+
+  # InBucket - Local email testing
+  inbucket:
+    image: inbucket/inbucket:latest
+    container_name: inbucket
+    ports:
+      - "9000:9000"  # Web interface
+      - "2500:2500"  # SMTP port
+      - "1100:1100"  # POP3 port
+    environment:
+      - INBUCKET_WEB_ADDR=0.0.0.0:9000
+      - INBUCKET_SMTP_ADDR=0.0.0.0:2500
+      - INBUCKET_POP3_ADDR=0.0.0.0:1100
+
+volumes:
+  postgres_data:
+  redis_data:
+  localstack_data:
+  pgadmin_data:
+  redisinsight_data:
+
+networks:
+  default:
+    name: turnkey-platform-network

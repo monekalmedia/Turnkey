@@ -1,0 +1,7 @@
+##Initial Prompt
+I'm interested in building an application from the ground up. I'd like to use Terraform, Docker, and Kubernetes in order to make a turnkey product that can be cloned and spun up with minimal effort. The Application architecture should be a serverless microservices architecture design utilizing React and NodeJS for it's UI and API layers. Please describe how you would approach this project.
+---Make this relevant to AWS, Azure, or GCP
+
+
+
+
