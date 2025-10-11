@@ -49,3 +49,6 @@ redis_data/
 localstack_data/
 pgadmin_data/
 redisinsight_data/
+
+# Notes and temporary files
+notes.txt
