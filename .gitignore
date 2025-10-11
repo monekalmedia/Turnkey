@@ -40,7 +40,8 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 .terraform/
-.terraform.lock.hcl
+# Uncomment next line if you want to exclude lock file
+# .terraform.lock.hcl
 
 # Docker volumes
 postgres_data/
