@@ -28,12 +28,13 @@ interface ServiceStatus {
   icon: React.ReactElement;
 }
 
-export default function Utilities() {
+export default function Services() {
   const [services, setServices] = useState<ServiceStatus[]>([
     { name: 'API Gateway', url: 'http://localhost:4000/health', status: 'loading', icon: <Api /> },
     { name: 'Auth Service', url: 'http://localhost:4001/health', status: 'loading', icon: <Security /> },
     { name: 'User Service', url: 'http://localhost:4002/health', status: 'loading', icon: <Person /> },
-    { name: 'Notification Service', url: 'http://localhost:4003/health', status: 'loading', icon: <Api /> }
+    { name: 'Notification Service', url: 'http://localhost:4003/health', status: 'loading', icon: <Api /> },
+    { name: 'Cost Calculator', url: 'http://localhost:4004/health', status: 'loading', icon: <Memory /> }
   ]);
 
   const checkServiceHealth = async (service: ServiceStatus) => {
@@ -85,12 +86,116 @@ export default function Utilities() {
     <Container maxWidth="lg">
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" gutterBottom>
-          Development Utilities
+          Services
         </Typography>
         <Typography variant="subtitle1" color="text.secondary">
           Monitor services, access databases, and manage your local development environment.
         </Typography>
       </Box>
+
+      {/* System Stats */}
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                <Box sx={{ 
+                  p: 1, 
+                  borderRadius: 1, 
+                  bgcolor: 'success.light', 
+                  color: 'success.main',
+                  mr: 2 
+                }}>
+                  <Storage />
+                </Box>
+                <Box>
+                  <Typography variant="h4" component="div">
+                    5
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Active Services
+                  </Typography>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                <Box sx={{ 
+                  p: 1, 
+                  borderRadius: 1, 
+                  bgcolor: 'primary.light', 
+                  color: 'primary.main',
+                  mr: 2 
+                }}>
+                  <Api />
+                </Box>
+                <Box>
+                  <Typography variant="h4" component="div">
+                    1,234
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    API Requests
+                  </Typography>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                <Box sx={{ 
+                  p: 1, 
+                  borderRadius: 1, 
+                  bgcolor: 'info.light', 
+                  color: 'info.main',
+                  mr: 2 
+                }}>
+                  <Person />
+                </Box>
+                <Box>
+                  <Typography variant="h4" component="div">
+                    1
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Users Online
+                  </Typography>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card>
+            <CardContent>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                <Box sx={{ 
+                  p: 1, 
+                  borderRadius: 1, 
+                  bgcolor: 'success.light', 
+                  color: 'success.main',
+                  mr: 2 
+                }}>
+                  <CheckCircle />
+                </Box>
+                <Box>
+                  <Typography variant="h4" component="div">
+                    98%
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    System Health
+                  </Typography>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
 
       <Box sx={{ mb: 4 }}>
         <Typography variant="h5" gutterBottom>

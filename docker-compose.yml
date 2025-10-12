@@ -91,10 +91,30 @@ services:
       - AUTH_SERVICE_URL=http://auth-service:4001
       - USER_SERVICE_URL=http://user-service:4002
       - NOTIFICATION_SERVICE_URL=http://notification-service:4003
+      - COST_CALCULATOR_URL=http://cost-calculator:4004
     depends_on:
       - auth-service
       - user-service
       - notification-service
+      - cost-calculator
+
+  # Cost Calculator Service
+  cost-calculator:
+    build:
+      context: ./services/cost-calculator
+      dockerfile: Dockerfile.dev
+    ports:
+      - "4004:4004"
+    volumes:
+      - ./services/cost-calculator/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - PORT=4004
+      - REDIS_URL=redis://redis:6379
+      - AWS_REGION=us-west-2
+      - ENABLE_METRICS=true
+    depends_on:
+      - redis
 
   # PostgreSQL Database
   postgres:

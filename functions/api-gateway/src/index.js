@@ -23,6 +23,7 @@ app.get('/health', (req, res) => {
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://auth-service:4001';
 const USER_SERVICE_URL = process.env.USER_SERVICE_URL || 'http://user-service:4002';
 const NOTIFICATION_SERVICE_URL = process.env.NOTIFICATION_SERVICE_URL || 'http://notification-service:4003';
+const COST_CALCULATOR_URL = process.env.COST_CALCULATOR_URL || 'http://cost-calculator:4004';
 
 // Route to auth service
 app.use('/api/auth', createProxyMiddleware({
@@ -51,6 +52,23 @@ app.use('/api/notifications', createProxyMiddleware({
   }
 }));
 
+// Route to cost calculator service
+app.use('/api/costs', createProxyMiddleware({
+  target: COST_CALCULATOR_URL,
+  changeOrigin: true,
+  pathRewrite: {
+    '^/api/costs': '/api/costs'
+  }
+}));
+
+app.use('/api/metrics', createProxyMiddleware({
+  target: COST_CALCULATOR_URL,
+  changeOrigin: true,
+  pathRewrite: {
+    '^/api/metrics': '/api/metrics'
+  }
+}));
+
 // Default route
 app.get('/', (req, res) => {
   res.json({
@@ -59,7 +77,8 @@ app.get('/', (req, res) => {
     services: {
       auth: `${AUTH_SERVICE_URL}/health`,
       users: `${USER_SERVICE_URL}/health`,
-      notifications: `${NOTIFICATION_SERVICE_URL}/health`
+      notifications: `${NOTIFICATION_SERVICE_URL}/health`,
+      costCalculator: `${COST_CALCULATOR_URL}/health`
     }
   });
 });
@@ -70,4 +89,5 @@ app.listen(PORT, () => {
   console.log(`   Auth: ${AUTH_SERVICE_URL}`);
   console.log(`   Users: ${USER_SERVICE_URL}`);
   console.log(`   Notifications: ${NOTIFICATION_SERVICE_URL}`);
+  console.log(`   Cost Calculator: ${COST_CALCULATOR_URL}`);
 });
