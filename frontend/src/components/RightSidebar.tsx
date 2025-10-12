@@ -17,19 +17,25 @@ import {
   Security,
   CloudDone,
   Settings,
+  Link as LinkIcon,
 } from '@mui/icons-material';
+import { useActivity } from '../contexts/ActivityContext';
 
 const rightDrawerWidth = 320;
 
 export default function RightSidebar() {
-  const recentActivity = [
-    { action: 'User registered', time: 'Just now', icon: <People /> },
-    { action: 'Auth service started', time: '5 minutes ago', icon: <Security /> },
-    { action: 'Database connected', time: '10 minutes ago', icon: <CloudDone /> },
-    { action: 'System initialized', time: '15 minutes ago', icon: <Settings /> },
-    { action: 'Cost calculator started', time: '20 minutes ago', icon: <Analytics /> },
-    { action: 'API Gateway deployed', time: '25 minutes ago', icon: <CloudDone /> },
-  ];
+  const { activities } = useActivity();
+
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'connection': return <LinkIcon />;
+      case 'auth': return <Security />;
+      case 'user': return <People />;
+      case 'service': return <CloudDone />;
+      case 'system': return <Settings />;
+      default: return <Analytics />;
+    }
+  };
 
   return (
     <Drawer
@@ -64,50 +70,58 @@ export default function RightSidebar() {
         <Card elevation={0} sx={{ bgcolor: 'transparent' }}>
           <CardContent sx={{ p: 0 }}>
             <List sx={{ py: 0 }}>
-              {recentActivity.map((activity, index) => (
-                <ListItem 
-                  key={index}
-                  sx={{ 
-                    px: 2,
-                    py: 1.5,
-                    mb: 1,
-                    borderRadius: 2,
-                    '&:hover': { 
-                      bgcolor: 'grey.50' 
-                    }
-                  }}
-                >
-                  <ListItemIcon sx={{ minWidth: 40 }}>
-                    <Box
-                      sx={{
-                        p: 1,
-                        borderRadius: '50%',
-                        bgcolor: 'primary.light',
-                        color: 'primary.main',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 32,
-                        height: 32,
-                      }}
-                    >
-                      {activity.icon}
-                    </Box>
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                        {activity.action}
-                      </Typography>
-                    }
-                    secondary={
-                      <Typography variant="caption" color="text.secondary">
-                        {activity.time}
-                      </Typography>
-                    }
-                  />
-                </ListItem>
-              ))}
+              {activities.length === 0 ? (
+                <Box sx={{ p: 3, textAlign: 'center' }}>
+                  <Typography variant="body2" color="text.secondary">
+                    No recent activity
+                  </Typography>
+                </Box>
+              ) : (
+                activities.map((activity) => (
+                  <ListItem 
+                    key={activity.id}
+                    sx={{ 
+                      px: 2,
+                      py: 1.5,
+                      mb: 1,
+                      borderRadius: 2,
+                      '&:hover': { 
+                        bgcolor: 'grey.50' 
+                      }
+                    }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Box
+                        sx={{
+                          p: 1,
+                          borderRadius: '50%',
+                          bgcolor: 'primary.light',
+                          color: 'primary.main',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: 32,
+                          height: 32,
+                        }}
+                      >
+                        {getIcon(activity.type)}
+                      </Box>
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={
+                        <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                          {activity.action}
+                        </Typography>
+                      }
+                      secondary={
+                        <Typography variant="caption" color="text.secondary">
+                          {activity.time}
+                        </Typography>
+                      }
+                    />
+                  </ListItem>
+                ))
+              )}
             </List>
           </CardContent>
         </Card>
