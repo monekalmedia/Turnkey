@@ -2,8 +2,10 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import Navigation from './components/Navigation';
+import Sidebar from './components/Sidebar';
+import RightSidebar from './components/RightSidebar';
 import Dashboard from './components/Dashboard';
-import Utilities from './components/Utilities';
+import Services from './components/Services';
 import Configurations from './components/Configurations';
 import LoginForm from './components/auth/LoginForm';
 import RegisterForm from './components/auth/RegisterForm';
@@ -41,14 +43,31 @@ function App() {
     <Router>
       <div>
         {user ? (
-          // Authenticated routes
+          // Authenticated routes with fixed top nav and sidebar
           <>
             <Navigation />
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/utilities" element={<Utilities />} />
-              <Route path="/configurations" element={<Configurations />} />
-            </Routes>
+            <Box sx={{ display: 'flex' }}>
+              <Sidebar />
+              <Box 
+                component="main" 
+                sx={{ 
+                  flexGrow: 1, 
+                  pl: 2, // Reduced left padding
+                  pr: 2, // Reduced right padding for right sidebar
+                  py: 2,
+                  pt: 10, // Padding top to account for fixed header
+                  minHeight: '100vh',
+                  bgcolor: 'grey.50',
+                }}
+              >
+                <Routes>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/services" element={<Services />} />
+                  <Route path="/configurations" element={<Configurations />} />
+                </Routes>
+              </Box>
+              <RightSidebar />
+            </Box>
           </>
         ) : (
           // Unauthenticated routes with proper routing
