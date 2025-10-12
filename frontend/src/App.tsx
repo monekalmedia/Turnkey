@@ -1,12 +1,15 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
+import { ActivityProvider } from './contexts/ActivityContext';
 import Navigation from './components/Navigation';
 import Sidebar from './components/Sidebar';
 import RightSidebar from './components/RightSidebar';
 import Dashboard from './components/Dashboard';
 import Services from './components/Services';
 import Configurations from './components/Configurations';
+import Connections from './components/Connections';
+import SalesforceCallback from './components/SalesforceCallback';
 import LoginForm from './components/auth/LoginForm';
 import RegisterForm from './components/auth/RegisterForm';
 import ForgotPasswordForm from './components/auth/ForgotPasswordForm';
@@ -41,8 +44,9 @@ function App() {
 
   return (
     <Router>
-      <div>
-        {user ? (
+      <ActivityProvider>
+        <div>
+          {user ? (
           // Authenticated routes with fixed top nav and sidebar
           <>
             <Navigation />
@@ -62,6 +66,8 @@ function App() {
               >
                 <Routes>
                   <Route path="/" element={<Dashboard />} />
+                  <Route path="/connections" element={<Connections />} />
+                  <Route path="/connections/salesforce/callback" element={<SalesforceCallback />} />
                   <Route path="/services" element={<Services />} />
                   <Route path="/configurations" element={<Configurations />} />
                 </Routes>
@@ -94,7 +100,8 @@ function App() {
             } />
           </Routes>
         )}
-      </div>
+        </div>
+      </ActivityProvider>
     </Router>
   );
 }

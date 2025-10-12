@@ -97,3 +97,24 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX idx_audit_logs_user_id ON audit_logs(user_id);
 CREATE INDEX idx_audit_logs_created_at ON audit_logs(created_at);
 CREATE INDEX idx_audit_logs_action ON audit_logs(action);
+
+-- Salesforce connections table
+CREATE TABLE IF NOT EXISTS salesforce_connections (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    consumer_key_ref VARCHAR(255) NOT NULL, -- Reference to AWS Secrets Manager or stores key directly in dev
+    consumer_key TEXT, -- For development only - stores encrypted consumer key
+    consumer_secret TEXT, -- For development only - stores encrypted consumer secret
+    instance_url VARCHAR(255),
+    access_token TEXT,
+    refresh_token TEXT,
+    token_expires_at TIMESTAMP WITH TIME ZONE,
+    user_info JSONB,
+    status VARCHAR(20) DEFAULT 'pending_auth', -- pending_auth, active, expired, error, deleted
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX idx_salesforce_connections_user_id ON salesforce_connections(user_id);
+CREATE INDEX idx_salesforce_connections_status ON salesforce_connections(status);

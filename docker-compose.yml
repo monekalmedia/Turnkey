@@ -92,11 +92,13 @@ services:
       - USER_SERVICE_URL=http://user-service:4002
       - NOTIFICATION_SERVICE_URL=http://notification-service:4003
       - COST_CALCULATOR_URL=http://cost-calculator:4004
+      - SALESFORCE_SERVICE_URL=http://salesforce-service:4005
     depends_on:
       - auth-service
       - user-service
       - notification-service
       - cost-calculator
+      - salesforce-service
 
   # Cost Calculator Service
   cost-calculator:
@@ -115,6 +117,27 @@ services:
       - ENABLE_METRICS=true
     depends_on:
       - redis
+
+  # Salesforce Service
+  salesforce-service:
+    build:
+      context: ./services/salesforce-service
+      dockerfile: Dockerfile.dev
+    ports:
+      - "4005:4005"
+    volumes:
+      - ./services/salesforce-service/src:/app/src
+    environment:
+      - NODE_ENV=development
+      - PORT=4005
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/platform_db
+      - AWS_REGION=us-west-2
+      - FRONTEND_URL=http://localhost:3000
+      - ENCRYPTION_KEY=dev-encryption-key-change-in-production
+      - JWT_SECRET=dev-jwt-secret-change-in-production
+    depends_on:
+      - postgres
+      - localstack
 
   # PostgreSQL Database
   postgres:
@@ -143,11 +166,13 @@ services:
     ports:
       - "4566:4566"
     environment:
-      - SERVICES=s3,lambda,apigateway,dynamodb,sqs
+      - SERVICES=s3,lambda,apigateway,dynamodb,sqs,secretsmanager
       - DEBUG=1
-      - DATA_DIR=/tmp/localstack/data
+      - DATA_DIR=/var/lib/localstack
+      - LOCALSTACK_HOST=localstack
+      - PERSISTENCE=0
     volumes:
-      - localstack_data:/tmp/localstack
+      - localstack_data:/var/lib/localstack
       - /var/run/docker.sock:/var/run/docker.sock
 
   # pgAdmin for PostgreSQL management

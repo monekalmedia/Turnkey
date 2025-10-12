@@ -4,4 +4,12 @@ I'm interested in building an application from the ground up. I'd like to use Te
 
 
 
-
+##Salesforce Service
+Build a service that connects to Salesforce given the following parameters: 
+AuthorizationEndpoint: {String} (Default) `https://login.salesforce.com/services/oauth2/authorize`
+TokenEndpoint : {String} (Default) `https://login.salesforce.com/services/oauth2/token`
+ConsumerKey: {String}
+ConsumerSecret: {String}
+The parameters for this service should be editable in the Application UI and should be accessible from a Connections tab in the left sidebar nav.
+The inputs used to edit the ConsumerSecret and ConsumerKey should not display the actual string values and should be treated as passwords from a user experience perspective.
+The ConsumerKey and ConsumerSecret parameters should be encrypted, stored, and retrieved from AWS Secrets Manager.

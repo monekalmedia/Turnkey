@@ -28,6 +28,7 @@ import {
   Security,
   People,
   Notifications,
+  Link as LinkIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -66,6 +67,7 @@ export default function Sidebar() {
 
   const menuItems = [
     { path: '/', label: 'Dashboard', icon: <DashboardIcon /> },
+    { path: '/connections', label: 'Connections', icon: <LinkIcon /> },
   ];
 
   const systemMenuItems = [
